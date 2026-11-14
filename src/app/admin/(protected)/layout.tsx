@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import AdminShell from "@/components/admin/AdminShell";
 import { requireAdmin } from "@/lib/auth";
 
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
 async function AdminGate({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
-  return <>{children}</>;
+  const { email } = await requireAdmin();
+  return <AdminShell email={email}>{children}</AdminShell>;
 }
 
 export default function AdminLayout({

@@ -1,0 +1,3 @@
+// Sidebar links for the admin area.
+// A section is added here only when its pages really exist.
+export const adminNav = [{ label: "Overview", href: "/admin" }];

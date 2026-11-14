@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
-import { Suspense } from "react";
 import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import { siteConfig } from "@/lib/site";
 
 const geistSans = Geist({
@@ -38,6 +35,9 @@ const themeScript = `
 })();
 `;
 
+// The root layout holds only what every page shares (fonts and theme).
+// The public site frame lives in src/components/layout/SiteChrome.tsx and the
+// admin frame in src/app/admin/(protected)/layout.tsx.
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -51,23 +51,7 @@ export default function RootLayout({
         <Script id="theme-init" strategy="beforeInteractive">
           {themeScript}
         </Script>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
-        >
-          Skip to main content
-        </a>
-        <Suspense
-          fallback={
-            <header className="sticky top-0 z-50 h-16 border-b border-border bg-background/80 backdrop-blur-lg" />
-          }
-        >
-          <Navbar />
-        </Suspense>
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        {children}
       </body>
     </html>
   );
