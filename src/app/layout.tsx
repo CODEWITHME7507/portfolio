@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import { Suspense } from "react";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -56,7 +57,13 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <Navbar />
+        <Suspense
+          fallback={
+            <header className="sticky top-0 z-50 h-16 border-b border-border bg-background/80 backdrop-blur-lg" />
+          }
+        >
+          <Navbar />
+        </Suspense>
         <main id="main" className="flex-1">
           {children}
         </main>

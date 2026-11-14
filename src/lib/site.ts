@@ -1,8 +1,8 @@
 export const siteConfig = {
-  name: "Your Name",
-  initials: "YN",
+  name: "Shubham Phuke",
+  initials: "SP",
   role: "Data Analyst",
-  headline: "Turning raw data into clear business decisions",
+  headline: "Turning  data into clear business decisions",
   bio: "I work with Excel, SQL, Power BI and Python to find insights in data and turn them into practical recommendations. Replace this text with your own short biography.",
   description:
     "Portfolio, projects, videos and study notes of a data analyst.",

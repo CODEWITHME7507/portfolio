@@ -556,3 +556,11 @@ insert into public.note_categories (name, slug, sort_order) values
   ('Interview Preparation', 'interview-preparation', 7),
   ('Practical Assignments', 'practical-assignments', 8)
 on conflict (slug) do nothing;
+
+-- ------------------------------------------------------------
+-- Added in Phase 6: only valid 11-character YouTube IDs
+-- ------------------------------------------------------------
+alter table public.videos drop constraint if exists videos_youtube_id_format;
+alter table public.videos
+  add constraint videos_youtube_id_format
+  check (youtube_id ~ '^[A-Za-z0-9_-]{11}$');
