@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { updateProject } from "@/app/admin/(protected)/projects/actions";
 import ProjectForm from "@/components/admin/projects/ProjectForm";
+import ThumbnailUploader from "@/components/admin/projects/ThumbnailUploader";
 import { requireAdmin } from "@/lib/auth";
+import { getProjectThumbnailPath } from "@/lib/data/admin-project-media";
 import {
   getAdminProject,
   getProjectCategoryOptions,
@@ -29,9 +31,10 @@ export default async function EditProjectPage({
   const { id } = await params;
   if (!UUID_PATTERN.test(id)) notFound();
 
-  const [project, categories, query] = await Promise.all([
+  const [project, categories, thumbnailPath, query] = await Promise.all([
     getAdminProject(supabase, id),
     getProjectCategoryOptions(supabase),
+    getProjectThumbnailPath(supabase, id),
     searchParams,
   ]);
   if (!project) notFound();
@@ -68,6 +71,16 @@ export default async function EditProjectPage({
           Project created. You can keep editing below.
         </p>
       )}
+
+      <section
+        aria-labelledby="thumbnail-heading"
+        className="mt-6 rounded-2xl border border-border bg-surface p-5"
+      >
+        <h2 id="thumbnail-heading" className="text-sm font-semibold">
+          Thumbnail
+        </h2>
+        <ThumbnailUploader projectId={project.id} thumbnailPath={thumbnailPath} />
+      </section>
 
       <div className="mt-6">
         <ProjectForm
