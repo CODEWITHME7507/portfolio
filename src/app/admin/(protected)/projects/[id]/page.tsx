@@ -3,9 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { updateProject } from "@/app/admin/(protected)/projects/actions";
 import ProjectForm from "@/components/admin/projects/ProjectForm";
+import ScreenshotsManager from "@/components/admin/projects/ScreenshotsManager";
 import ThumbnailUploader from "@/components/admin/projects/ThumbnailUploader";
 import { requireAdmin } from "@/lib/auth";
-import { getProjectThumbnailPath } from "@/lib/data/admin-project-media";
+import {
+  getProjectScreenshots,
+  getProjectThumbnailPath,
+} from "@/lib/data/admin-project-media";
 import {
   getAdminProject,
   getProjectCategoryOptions,
@@ -31,12 +35,14 @@ export default async function EditProjectPage({
   const { id } = await params;
   if (!UUID_PATTERN.test(id)) notFound();
 
-  const [project, categories, thumbnailPath, query] = await Promise.all([
-    getAdminProject(supabase, id),
-    getProjectCategoryOptions(supabase),
-    getProjectThumbnailPath(supabase, id),
-    searchParams,
-  ]);
+  const [project, categories, thumbnailPath, screenshots, query] =
+    await Promise.all([
+      getAdminProject(supabase, id),
+      getProjectCategoryOptions(supabase),
+      getProjectThumbnailPath(supabase, id),
+      getProjectScreenshots(supabase, id),
+      searchParams,
+    ]);
   if (!project) notFound();
 
   const justCreated = query.created === "1";
@@ -80,6 +86,19 @@ export default async function EditProjectPage({
           Thumbnail
         </h2>
         <ThumbnailUploader projectId={project.id} thumbnailPath={thumbnailPath} />
+      </section>
+
+      <section
+        aria-labelledby="screenshots-heading"
+        className="mt-6 rounded-2xl border border-border bg-surface p-5"
+      >
+        <h2 id="screenshots-heading" className="text-sm font-semibold">
+          Screenshots
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Shown on the project page in this order, each with its caption.
+        </p>
+        <ScreenshotsManager projectId={project.id} images={screenshots} />
       </section>
 
       <div className="mt-6">

@@ -110,6 +110,7 @@ export default async function ProjectDetail({
                       src={url}
                       alt={image.alt_text ?? `Screenshot of ${project.title}`}
                       fill
+                      unoptimized
                       sizes="(min-width: 640px) 50vw, 100vw"
                       className="object-contain"
                     />
