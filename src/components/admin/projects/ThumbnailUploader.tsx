@@ -7,6 +7,7 @@ import {
   removeProjectThumbnail,
   setProjectThumbnail,
 } from "@/app/admin/(protected)/projects/media-actions";
+import { prepareImageForUpload } from "@/lib/image-resize";
 import { publicMediaUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -22,6 +23,8 @@ type Props = {
 
 type Message = { type: "error" | "success"; text: string };
 
+const THUMBNAIL_MAX_SIDE = 1200;
+
 export default function ThumbnailUploader({ projectId, thumbnailPath }: Props) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -31,20 +34,29 @@ export default function ThumbnailUploader({ projectId, thumbnailPath }: Props) {
   const currentUrl = publicMediaUrl(thumbnailPath);
 
   async function handleUpload() {
-    const file = inputRef.current?.files?.[0];
-    if (!file) {
+    const chosen = inputRef.current?.files?.[0];
+    if (!chosen) {
       setMessage({ type: "error", text: "Choose an image first." });
       return;
     }
 
-    const problem = validateImageFile(file);
-    if (problem) {
-      setMessage({ type: "error", text: problem });
+    const firstProblem = validateImageFile(chosen);
+    if (firstProblem) {
+      setMessage({ type: "error", text: firstProblem });
       return;
     }
 
     setBusy("upload");
     setMessage(null);
+
+    // Large images are shrunk first so the website stays fast.
+    const file = await prepareImageForUpload(chosen, THUMBNAIL_MAX_SIDE);
+    const secondProblem = validateImageFile(file);
+    if (secondProblem) {
+      setBusy(null);
+      setMessage({ type: "error", text: secondProblem });
+      return;
+    }
 
     const path = thumbnailStoragePath(projectId, IMAGE_EXTENSIONS[file.type]);
     const supabase = createClient();
@@ -127,7 +139,8 @@ export default function ThumbnailUploader({ projectId, thumbnailPath }: Props) {
           className="mt-1 block w-full text-sm text-muted file:mr-3 file:rounded-full file:border file:border-border file:bg-background file:px-4 file:py-2 file:text-sm file:font-semibold file:text-foreground"
         />
         <p className="mt-1 text-xs text-muted">
-          JPG, PNG or WebP, up to 5 MB. A wide image (16:9) looks best.
+          JPG, PNG or WebP, up to 5 MB. Large images are shrunk automatically. A
+          wide image (16:9) looks best.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
