@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getProjectBySlug } from "@/lib/data/projects";
 import { formatDate } from "@/lib/format";
 import { publicMediaUrl } from "@/lib/storage";
+import ProjectResources from "./ProjectResources";
 import ViewTracker from "./ViewTracker";
 
 function TextSection({ title, text }: { title: string; text: string | null }) {
@@ -124,6 +125,8 @@ export default async function ProjectDetail({
           </ul>
         </section>
       )}
+
+      <ProjectResources projectId={project.id} />
     </article>
   );
 }

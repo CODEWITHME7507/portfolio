@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { updateProject } from "@/app/admin/(protected)/projects/actions";
 import ProjectForm from "@/components/admin/projects/ProjectForm";
+import ResourcesManager from "@/components/admin/projects/ResourcesManager";
 import ScreenshotsManager from "@/components/admin/projects/ScreenshotsManager";
 import ThumbnailUploader from "@/components/admin/projects/ThumbnailUploader";
 import { requireAdmin } from "@/lib/auth";
+import { getAdminProjectResources } from "@/lib/data/admin-project-resources";
 import {
   getProjectScreenshots,
   getProjectThumbnailPath,
@@ -35,12 +37,13 @@ export default async function EditProjectPage({
   const { id } = await params;
   if (!UUID_PATTERN.test(id)) notFound();
 
-  const [project, categories, thumbnailPath, screenshots, query] =
+  const [project, categories, thumbnailPath, screenshots, resources, query] =
     await Promise.all([
       getAdminProject(supabase, id),
       getProjectCategoryOptions(supabase),
       getProjectThumbnailPath(supabase, id),
       getProjectScreenshots(supabase, id),
+      getAdminProjectResources(supabase, id),
       searchParams,
     ]);
   if (!project) notFound();
@@ -99,6 +102,20 @@ export default async function EditProjectPage({
           Shown on the project page in this order, each with its caption.
         </p>
         <ScreenshotsManager projectId={project.id} images={screenshots} />
+      </section>
+
+      <section
+        aria-labelledby="files-heading"
+        className="mt-6 rounded-2xl border border-border bg-surface p-5"
+      >
+        <h2 id="files-heading" className="text-sm font-semibold">
+          Downloadable files
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Datasets and documentation that visitors can download from the project
+          page. Files of draft projects stay hidden.
+        </p>
+        <ResourcesManager projectId={project.id} resources={resources} />
       </section>
 
       <div className="mt-6">
