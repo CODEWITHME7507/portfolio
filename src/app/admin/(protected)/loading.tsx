@@ -1,3 +1,7 @@
-export default function AdminLoading() {
-  return <p className="p-8 text-muted">Loading…</p>;
+export default function AdminVideosLoading() {
+  return (
+    <p className="text-muted" aria-busy="true">
+      Loading videos…
+    </p>
+  );
 }
