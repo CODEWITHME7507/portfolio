@@ -6,5 +6,6 @@ export const adminNav = [
   { label: "Videos", href: "/admin/videos" },
   { label: "Notes", href: "/admin/notes" },
   { label: "Skills", href: "/admin/skills" },
+  { label: "Education", href: "/admin/education" },
   { label: "Categories", href: "/admin/categories" },
 ];
