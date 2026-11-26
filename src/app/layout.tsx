@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import { siteConfig } from "@/lib/site";
+import { getSiteInfo } from "@/lib/data/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,13 +14,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: `${siteConfig.name} | ${siteConfig.role}`,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-};
+// The browser tab title and search description come from your profile and
+// settings in the database.
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteInfo();
+  return {
+    title: {
+      default: `${site.name} | ${site.role}`,
+      template: `%s | ${site.name}`,
+    },
+    description: site.description,
+  };
+}
 
 // Dark is the default. Light is used only if the visitor chose it before.
 const themeScript = `

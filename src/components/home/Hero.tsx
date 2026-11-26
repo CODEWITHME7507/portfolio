@@ -1,8 +1,17 @@
 "use client";
 
+import Image from "next/image";
 import { motion, MotionConfig } from "framer-motion";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { siteConfig } from "@/lib/site";
+
+type Props = {
+  name: string;
+  initials: string;
+  role: string;
+  tagline: string;
+  bio: string;
+  avatarUrl: string | null;
+};
 
 const container = {
   hidden: {},
@@ -14,7 +23,14 @@ const item = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
 };
 
-export default function Hero() {
+export default function Hero({
+  name,
+  initials,
+  role,
+  tagline,
+  bio,
+  avatarUrl,
+}: Props) {
   return (
     <MotionConfig reducedMotion="user">
       <section className="relative overflow-hidden">
@@ -42,22 +58,22 @@ export default function Hero() {
               variants={item}
               className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl"
             >
-              {siteConfig.name}
+              {name}
             </motion.h1>
 
             <motion.p
               variants={item}
               className="mt-3 text-xl font-medium text-accent sm:text-2xl"
             >
-              {siteConfig.role}
+              {role}
             </motion.p>
 
             <motion.p variants={item} className="mt-4 text-lg font-medium">
-              {siteConfig.headline}
+              {tagline}
             </motion.p>
 
             <motion.p variants={item} className="mt-4 max-w-xl text-muted">
-              {siteConfig.bio}
+              {bio}
             </motion.p>
 
             <motion.div variants={item} className="mt-8 flex flex-wrap gap-3">
@@ -74,7 +90,7 @@ export default function Hero() {
             </motion.div>
           </motion.div>
 
-          {/* Profile picture area (real photo comes from the admin dashboard) */}
+          {/* Profile picture (set under Profile in the admin) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -82,8 +98,19 @@ export default function Hero() {
             className="order-1 flex justify-center lg:order-2"
           >
             <div className="rounded-full bg-gradient-to-br from-brand via-accent to-brand/30 p-1.5 shadow-2xl shadow-brand/30">
-              <div className="flex h-56 w-56 items-center justify-center rounded-full bg-surface text-6xl font-bold text-accent sm:h-72 sm:w-72">
-                {siteConfig.initials}
+              <div className="relative flex h-56 w-56 items-center justify-center overflow-hidden rounded-full bg-surface text-6xl font-bold text-accent sm:h-72 sm:w-72">
+                {avatarUrl ? (
+                  <Image
+                    src={avatarUrl}
+                    alt={`Photo of ${name}`}
+                    fill
+                    unoptimized
+                    sizes="288px"
+                    className="object-cover"
+                  />
+                ) : (
+                  initials
+                )}
               </div>
             </div>
           </motion.div>

@@ -1,14 +1,17 @@
 import { Suspense } from "react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import { getSiteInfo } from "@/lib/data/site";
 
 // The public website frame: skip link, navigation bar, page area and footer.
 // The admin area does not use this, so it gets its own frame.
-export default function SiteChrome({
+export default async function SiteChrome({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const site = await getSiteInfo();
+
   return (
     <>
       <a
@@ -22,7 +25,7 @@ export default function SiteChrome({
           <header className="sticky top-0 z-50 h-16 border-b border-border bg-background/80 backdrop-blur-lg" />
         }
       >
-        <Navbar />
+        <Navbar siteName={site.name} />
       </Suspense>
       <main id="main" className="flex-1">
         {children}
